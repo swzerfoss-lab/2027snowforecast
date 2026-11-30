@@ -106,6 +106,19 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
   text-shadow: 0 1px 2px rgba(0,0,0,.6); max-width: 75%; text-align: right; }
 .photo-credit a { color: inherit; }
 @media (max-width: 560px) { .photo-hero .resort-name { font-size: 40px; } .photo-hero .stat .big { font-size: 40px; } }
+/* Lookback vs look-ahead */
+.report { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.report > div { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.report > div + div { border-left: 1px solid var(--line); padding-left: 18px; margin-left: 18px; }
+.report .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.report .big { font-size: 44px; }
+.report .big.pending { color: var(--muted); font-size: 30px; line-height: 1.45; }
+.report .big.partial { color: var(--muted); }
+.report h3 { margin: 0; }
+.strip svg rect.miss { fill: none; stroke: var(--line); stroke-dasharray: 2 2; }
+.src { font-size: 12px; color: var(--muted); margin: 0; }
+@media (max-width: 640px) { .report { grid-template-columns: 1fr; }
+  .report > div + div { border-left: 0; padding-left: 0; margin-left: 0; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; } }
 </style>
 
 <div class="wrap">
@@ -135,6 +148,24 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
       <div class="hero" id="hero"></div>
     </div>
     <span class="photo-credit" id="photo-credit"></span>
+  </section>
+
+  <section class="panel" id="report-panel">
+    <h2>Snow report</h2>
+    <p class="sub">Snow that's been measured, next to what the model expects.</p>
+    <div class="report">
+      <div>
+        <h3 class="label">Looking back · measured</h3>
+        <div class="pair" id="lookback"></div>
+        <div class="chart-scroll strip"><div id="lookback-strip"></div></div>
+        <p class="src" id="lookback-src"></p>
+      </div>
+      <div>
+        <h3 class="label">Looking ahead · forecast</h3>
+        <div class="pair" id="lookahead"></div>
+        <p class="src">Snowcast model at mid-mountain, after the adjustment from recent forecast checks.</p>
+      </div>
+    </div>
   </section>
 
   <section class="panel">
@@ -332,6 +363,67 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
     return o;
   }
 
+  function drawReport(days, today) {
+    const L = state.look?.resorts?.[state.resort];
+    const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
+    const modelSum = (start, end) => {
+      let sum = 0, n = 0;
+      for (let d = start; d <= end; d = addDays(d, 1)) if (byDate[d]) { sum += byDate[d].cm; n++; }
+      return n === Math.round((dt(end) - dt(start)) / 864e5) + 1 ? sum : null;
+    };
+    const elev = (m) => (state.unit === "in" ? `${Math.round(m * 3.281).toLocaleString()} ft` : `${m.toLocaleString()} m`);
+    const dist = (k) => (state.unit === "in" ? `${Math.round(k / 1.609)} mi` : `${Math.round(k)} km`);
+
+    // Looking ahead: same calibrated model numbers as the hero
+    const next = days.filter((d) => d.date >= today);
+    const t7 = next.slice(0, 7).reduce((s, d) => s + d.cm, 0), t16 = next.reduce((s, d) => s + d.cm, 0);
+    $("lookahead").innerHTML = `
+      <div class="stat"><span class="label">Next 7 days</span><span class="big">${fmt(t7)}<span class="u">${U()}</span></span><span class="note">today through ${short(addDays(today, 6))}</span></div>
+      <div class="stat"><span class="label">Next 16 days</span><span class="big">${fmt(t16, 0)}<span class="u">${U()}</span></span><span class="note">through ${short(next[next.length - 1].date)}</span></div>`;
+
+    if (!L) {
+      $("lookback").innerHTML = `<p class="empty">Measured snow isn't available right now.</p>`;
+      $("lookback-strip").innerHTML = ""; $("lookback-src").textContent = "";
+      return;
+    }
+    $("lookback").innerHTML = ["7", "30"].map((w) => {
+      const r = L.windows[w], end = addDays(r.start, r.days - 1), est = modelSum(r.start, end);
+      const estNote = est == null ? "" : `<span class="note">model estimate at mid-mountain: ${fmt(est)}${U()}</span>`;
+      if (!r.days_reported) return `<div class="stat"><span class="label">Last ${w} days</span><span class="big pending">Not in yet</span>
+        <span class="note">reports for ${short(r.start)} – ${short(end)} haven't arrived</span>${estNote}</div>`;
+      const cover = r.days_reported < r.days ? `${r.days_reported} of ${r.days} days reported, through ${short(r.last_report)}` : `${short(r.start)} – ${short(end)}`;
+      return `<div class="stat"><span class="label">Last ${w} days</span><span class="big${r.days_reported * 2 < r.days ? " partial" : ""}">${fmt(r.cm)}<span class="u">${U()}</span></span>
+        <span class="note">${cover}</span>${estNote}</div>`;
+    }).join("");
+
+    // 30 days of measured snow, one bar a day; dashed outline = not reported yet
+    const dd = L.daily, n = dd.length, gap = 2, H = 74, top = 14, base = 52;
+    const avail = Math.max(260, $("lookback-strip").parentElement.clientWidth || 400);
+    const bw = Math.max(5, Math.floor((avail - 4) / n) - gap), W = n * (bw + gap);
+    const maxCm = Math.max(2.5, ...dd.map((d) => d.cm || 0));
+    let g = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+    dd.forEach((d, i) => {
+      const x = i * (bw + gap), tip = `${short(d.date)}: ${d.cm == null ? "not reported yet" : fmt(d.cm) + U() + (d.n > 1 ? ` (average of ${d.n} gauges)` : "")}`;
+      if (d.cm == null) g += `<rect class="miss" x="${x + .5}" y="${base - 8}" width="${bw - 1}" height="8" rx="2"><title>${tip}</title></rect>`;
+      else { const h = Math.max(d.cm > 0 ? 3 : 1, (d.cm / maxCm) * (base - top));
+        g += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="2" fill="${d.cm > 0 ? "var(--snow)" : "var(--line)"}"><title>${tip}</title></rect>`; }
+      g += `<rect x="${x - gap / 2}" y="0" width="${bw + gap}" height="${H}" fill="transparent"><title>${tip}</title></rect>`;
+    });
+    const xs = (n - 7) * (bw + gap) - gap / 2;
+    g += `<line x1="${xs}" x2="${xs}" y1="${top - 10}" y2="${base}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
+    g += `<text x="0" y="${H - 6}">${short(dd[0].date).slice(4)}</text><text x="${xs + 4}" y="${top - 2}">last 7</text><text x="${W}" y="${H - 6}" text-anchor="end">${short(dd[n - 1].date).slice(4)}</text>`;
+    const big = dd.reduce((a, b) => ((b.cm || 0) > (a.cm || 0) ? b : a));
+    if (big.cm > 0) { const i = dd.indexOf(big), h = (big.cm / maxCm) * (base - top);
+      g += `<text class="val" x="${Math.min(W - 14, Math.max(14, i * (bw + gap) + bw / 2))}" y="${base - h - 3}" text-anchor="middle">${fmt(big.cm)}</text>`; }
+    $("lookback-strip").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:none" role="img" aria-label="Measured snow each day for the last 30 days">${g}</svg>`;
+
+    const used = L.stations.filter((s) => s.last_report && s.last_report >= dd[0].date);
+    const names = used.map((s) => `${s.name} (${elev(s.elev_m)}, ${dist(s.km)} away)`).join(", ");
+    $("lookback-src").textContent = state.resort === "taos"
+      ? `Measured by the ${names || "Taos Powderhorn SNOTEL sensor"} on the ski area. New snow is the daily rise in snow depth, which misses snow that settles the same day, so treat these as a floor. Updated ${short(state.look.updated)}.`
+      : `Average of the volunteer and NWS snow gauges near Killington that reported each day: ${names || "none so far"}. They sit in the valleys, so the mountain usually gets more. Volunteer reports reach NOAA about a week late, so recent days fill in over time. Updated ${short(state.look.updated)}.`;
+  }
+
   function drawHero(days, today, st, o, src) {
     const next = days.filter((d) => d.date >= today);
     const t16 = next.reduce((s, d) => s + d.cm, 0), t3 = next.slice(0, 3).reduce((s, d) => s + d.cm, 0);
@@ -430,6 +522,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
       const st = drawStorms(d.days, d.today);
       const o = drawSeason(d.days, d.today);
       drawHero(d.days, d.today, st, o, d);
+      drawReport(d.days, d.today);
     } catch (e) {
       console.error(e);
       $("status").innerHTML = `<span class="err">Couldn't load the forecast. Check your connection and reload.</span>`;
@@ -442,6 +535,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
   document.querySelectorAll("[data-enso]").forEach((b) => b.addEventListener("click", () => { state.enso = b.dataset.enso; try { localStorage.setItem("snowcast.enso", state.enso); } catch (e) {} render(); }));
   [state.model, state.clim, state.meta] = await Promise.all([getJSON("model.json"), getJSON("climatology.json"), getJSON("meta.json")]);
   try { state.cal = await getJSON("calibration.json"); } catch (e) { state.cal = null; }
+  try { state.look = await getJSON("lookback.json"); } catch (e) { state.look = null; }
   drawCalibration();
   drawScores();
   render();

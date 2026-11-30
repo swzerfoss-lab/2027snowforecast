@@ -30,6 +30,13 @@ Open-Meteo's free tier has a daily request limit per IP; the history download is
 ## Hosting
 `.github/workflows/pages.yml` deploys `app/` to GitHub Pages on every push and after the daily check (Settings → Pages → Source: GitHub Actions).
 
+## Snow report: looking back and ahead
+Below the photo, the Snow report card puts measured snow over the last 7 and 30 days next to the model's next 7 and 16 days. `pipeline/lookback.py` builds `app/lookback.json` from the same recent measurements the daily check pulls (`data/obs_recent`), and `verify.py` refreshes it every day.
+- Killington: average of the nearby valley gauges that reported each day (CoCoRaHS volunteers at Shrewsbury, Pittsfield and Barnard, plus the Chittenden COOP). The mountain usually gets more, and volunteer reports reach NOAA about a week late, so the card says how many days are in and shows the model's estimate for the same days.
+- Taos: Taos Powderhorn SNOTEL on the ski area. New snow is the daily rise in snow depth, so it's a floor.
+
+Run `cd pipeline && python lookback.py` to rebuild it from the saved files without network calls.
+
 ## Resort photos and live snowfall
 The top card shows a photo of the selected resort. When Open-Meteo's hourly forecast has snow falling at the resort right now, `app/snowfall.js` animates it over the photo, scaled to the rate: Flurries (under 0.1 in/hr), Light (0.1-0.5), Moderate (0.5-1), Heavy (1-2) and Blizzard (over 2 in/hr with gusts over 35 mph). It checks every 15 minutes, pauses when the tab is hidden, and shows a still frame for people who turn on reduced motion. Add `?snow=0` to `?snow=5` to the URL to preview a level.
 
