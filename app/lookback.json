@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-04",
- "end": "2026-12-03",
+ "updated": "2026-12-05",
+ "end": "2026-12-04",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -9,7 +9,7 @@
      "name": "Shrewsbury",
      "elev_m": 446,
      "km": 11.8,
-     "last_report": "2026-11-26"
+     "last_report": "2026-12-01"
     },
     {
      "name": "Pittsfield",
@@ -21,7 +21,7 @@
      "name": "Barnard",
      "elev_m": 491,
      "km": 20.7,
-     "last_report": "2026-11-25"
+     "last_report": "2026-11-30"
     },
     {
      "name": "Chittenden",
@@ -33,25 +33,20 @@
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 0,
+     "days_reported": 4,
      "cm": 0.0,
-     "start": "2026-11-27",
-     "last_report": null
+     "start": "2026-11-28",
+     "last_report": "2026-12-01"
     },
     "30": {
      "days": 30,
-     "days_reported": 23,
+     "days_reported": 27,
      "cm": 5.5,
-     "start": "2026-11-04",
-     "last_report": "2026-11-26"
+     "start": "2026-11-05",
+     "last_report": "2026-12-01"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-04",
-     "cm": 0.0,
-     "n": 2
-    },
     {
      "date": "2026-11-05",
      "cm": 0.0,
@@ -164,28 +159,28 @@
     },
     {
      "date": "2026-11-27",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 1
     },
     {
      "date": "2026-11-28",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 2
     },
     {
      "date": "2026-11-29",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 1
     },
     {
      "date": "2026-11-30",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 2
     },
     {
      "date": "2026-12-01",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 1
     },
     {
      "date": "2026-12-02",
@@ -194,6 +189,11 @@
     },
     {
      "date": "2026-12-03",
+     "cm": null,
+     "n": 0
+    },
+    {
+     "date": "2026-12-04",
      "cm": null,
      "n": 0
     }
@@ -206,7 +206,7 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-02"
+     "last_report": "2026-12-03"
     }
    ],
    "windows": {
@@ -214,23 +214,18 @@
      "days": 7,
      "days_reported": 6,
      "cm": 7.6,
-     "start": "2026-11-27",
-     "last_report": "2026-12-02"
+     "start": "2026-11-28",
+     "last_report": "2026-12-03"
     },
     "30": {
      "days": 30,
      "days_reported": 29,
      "cm": 40.6,
-     "start": "2026-11-04",
-     "last_report": "2026-12-02"
+     "start": "2026-11-05",
+     "last_report": "2026-12-03"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-04",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-05",
      "cm": 0.0,
@@ -373,6 +368,11 @@
     },
     {
      "date": "2026-12-03",
+     "cm": 0.0,
+     "n": 1
+    },
+    {
+     "date": "2026-12-04",
      "cm": null,
      "n": 0
     }
