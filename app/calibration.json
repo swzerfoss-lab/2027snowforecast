@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "window_days": 120,
  "prior_cm": 60.0,
  "regions": {
@@ -8,8 +8,8 @@
     "min_lead": 0,
     "max_lead": 2,
     "label": "Days 1\u20133",
-    "factor": 0.869,
-    "days": 60,
+    "factor": 0.868,
+    "days": 62,
     "obs_cm": 0.0,
     "pred_cm": 9.1,
     "snow_days": 0
@@ -18,20 +18,20 @@
     "min_lead": 3,
     "max_lead": 6,
     "label": "Days 4\u20137",
-    "factor": 0.85,
-    "days": 55,
+    "factor": 0.849,
+    "days": 59,
     "obs_cm": 0.0,
-    "pred_cm": 10.6,
+    "pred_cm": 10.7,
     "snow_days": 0
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 0.934,
-    "days": 29,
+    "factor": 0.917,
+    "days": 34,
     "obs_cm": 0.0,
-    "pred_cm": 4.3,
+    "pred_cm": 5.4,
     "snow_days": 0
    }
   ],
@@ -40,31 +40,31 @@
     "min_lead": 0,
     "max_lead": 2,
     "label": "Days 1\u20133",
-    "factor": 0.567,
-    "days": 66,
-    "obs_cm": 35.6,
-    "pred_cm": 108.5,
-    "snow_days": 10
+    "factor": 0.605,
+    "days": 72,
+    "obs_cm": 43.2,
+    "pred_cm": 110.5,
+    "snow_days": 13
    },
    {
     "min_lead": 3,
     "max_lead": 6,
     "label": "Days 4\u20137",
     "factor": 0.5,
-    "days": 66,
-    "obs_cm": 48.3,
-    "pred_cm": 167.6,
-    "snow_days": 11
+    "days": 72,
+    "obs_cm": 55.9,
+    "pred_cm": 196.8,
+    "snow_days": 14
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 1.067,
-    "days": 46,
-    "obs_cm": 48.3,
-    "pred_cm": 41.4,
-    "snow_days": 13
+    "factor": 0.642,
+    "days": 60,
+    "obs_cm": 66.0,
+    "pred_cm": 136.4,
+    "snow_days": 20
    }
   ]
  }
