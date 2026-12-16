@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15",
- "end": "2026-12-14",
+ "updated": "2026-12-16",
+ "end": "2026-12-15",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -33,25 +33,20 @@
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 4,
+     "days_reported": 3,
      "cm": 0.2,
-     "start": "2026-12-08",
+     "start": "2026-12-09",
      "last_report": "2026-12-11"
     },
     "30": {
      "days": 30,
-     "days_reported": 26,
-     "cm": 0.9,
-     "start": "2026-11-15",
+     "days_reported": 25,
+     "cm": 0.2,
+     "start": "2026-11-16",
      "last_report": "2026-12-11"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-15",
-     "cm": 0.7,
-     "n": 2
-    },
     {
      "date": "2026-11-16",
      "cm": 0.0,
@@ -194,6 +189,11 @@
     },
     {
      "date": "2026-12-14",
+     "cm": null,
+     "n": 0
+    },
+    {
+     "date": "2026-12-15",
      "cm": null,
      "n": 0
     }
@@ -212,25 +212,20 @@
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 6,
+     "days_reported": 5,
      "cm": 7.6,
-     "start": "2026-12-08",
+     "start": "2026-12-09",
      "last_report": "2026-12-13"
     },
     "30": {
      "days": 30,
-     "days_reported": 29,
+     "days_reported": 28,
      "cm": 35.6,
-     "start": "2026-11-15",
+     "start": "2026-11-16",
      "last_report": "2026-12-13"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-15",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-16",
      "cm": 7.6,
@@ -373,6 +368,11 @@
     },
     {
      "date": "2026-12-14",
+     "cm": null,
+     "n": 0
+    },
+    {
+     "date": "2026-12-15",
      "cm": null,
      "n": 0
     }
