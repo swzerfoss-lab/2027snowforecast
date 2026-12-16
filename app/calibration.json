@@ -40,31 +40,31 @@
     "min_lead": 0,
     "max_lead": 2,
     "label": "Days 1\u20133",
-    "factor": 0.711,
-    "days": 118,
-    "obs_cm": 68.6,
-    "pred_cm": 120.8,
-    "snow_days": 21
+    "factor": 0.751,
+    "days": 124,
+    "obs_cm": 76.2,
+    "pred_cm": 121.3,
+    "snow_days": 24
    },
    {
     "min_lead": 3,
     "max_lead": 6,
     "label": "Days 4\u20137",
     "factor": 0.5,
-    "days": 130,
-    "obs_cm": 94.0,
-    "pred_cm": 319.2,
-    "snow_days": 25
+    "days": 136,
+    "obs_cm": 101.6,
+    "pred_cm": 319.9,
+    "snow_days": 28
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 0.563,
-    "days": 186,
-    "obs_cm": 157.5,
-    "pred_cm": 326.0,
-    "snow_days": 48
+    "factor": 0.604,
+    "days": 202,
+    "obs_cm": 177.8,
+    "pred_cm": 333.9,
+    "snow_days": 56
    }
   ]
  }

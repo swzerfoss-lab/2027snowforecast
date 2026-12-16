@@ -206,23 +206,23 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-13"
+     "last_report": "2026-12-14"
     }
    ],
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 5,
+     "days_reported": 6,
      "cm": 7.6,
      "start": "2026-12-09",
-     "last_report": "2026-12-13"
+     "last_report": "2026-12-14"
     },
     "30": {
      "days": 30,
-     "days_reported": 28,
+     "days_reported": 29,
      "cm": 35.6,
      "start": "2026-11-16",
-     "last_report": "2026-12-13"
+     "last_report": "2026-12-14"
     }
    },
    "daily": [
@@ -368,8 +368,8 @@
     },
     {
      "date": "2026-12-14",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 1
     },
     {
      "date": "2026-12-15",
