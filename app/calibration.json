@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "window_days": 120,
  "prior_cm": 60.0,
  "regions": {
@@ -40,31 +40,31 @@
     "min_lead": 0,
     "max_lead": 2,
     "label": "Days 1\u20133",
-    "factor": 0.746,
-    "days": 144,
-    "obs_cm": 76.2,
-    "pred_cm": 122.6,
-    "snow_days": 24
+    "factor": 0.73,
+    "days": 150,
+    "obs_cm": 73.7,
+    "pred_cm": 123.1,
+    "snow_days": 19
    },
    {
     "min_lead": 3,
     "max_lead": 6,
     "label": "Days 4\u20137",
     "factor": 0.5,
-    "days": 168,
-    "obs_cm": 101.6,
-    "pred_cm": 323.5,
-    "snow_days": 28
+    "days": 174,
+    "obs_cm": 94.0,
+    "pred_cm": 323.9,
+    "snow_days": 21
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 0.541,
-    "days": 266,
-    "obs_cm": 177.8,
-    "pred_cm": 379.8,
-    "snow_days": 56
+    "factor": 0.5,
+    "days": 284,
+    "obs_cm": 157.5,
+    "pred_cm": 382.2,
+    "snow_days": 40
    }
   ]
  }
