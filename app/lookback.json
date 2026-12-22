@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-21",
- "end": "2026-12-20",
+ "updated": "2026-12-22",
+ "end": "2026-12-21",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -35,23 +35,18 @@
      "days": 7,
      "days_reported": 0,
      "cm": 0.0,
-     "start": "2026-12-14",
+     "start": "2026-12-15",
      "last_report": null
     },
     "30": {
      "days": 30,
-     "days_reported": 20,
+     "days_reported": 19,
      "cm": 0.2,
-     "start": "2026-11-21",
+     "start": "2026-11-22",
      "last_report": "2026-12-11"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-21",
-     "cm": 0.0,
-     "n": 3
-    },
     {
      "date": "2026-11-22",
      "cm": 0.0,
@@ -194,6 +189,11 @@
     },
     {
      "date": "2026-12-20",
+     "cm": null,
+     "n": 0
+    },
+    {
+     "date": "2026-12-21",
      "cm": null,
      "n": 0
     }
@@ -206,7 +206,7 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-19"
+     "last_report": "2026-12-20"
     }
    ],
    "windows": {
@@ -214,23 +214,18 @@
      "days": 7,
      "days_reported": 6,
      "cm": 0.0,
-     "start": "2026-12-14",
-     "last_report": "2026-12-19"
+     "start": "2026-12-15",
+     "last_report": "2026-12-20"
     },
     "30": {
      "days": 30,
      "days_reported": 29,
      "cm": 22.9,
-     "start": "2026-11-21",
-     "last_report": "2026-12-19"
+     "start": "2026-11-22",
+     "last_report": "2026-12-20"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-21",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-22",
      "cm": 2.5,
@@ -373,6 +368,11 @@
     },
     {
      "date": "2026-12-20",
+     "cm": 0.0,
+     "n": 1
+    },
+    {
+     "date": "2026-12-21",
      "cm": null,
      "n": 0
     }
