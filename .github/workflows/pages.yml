@@ -3,7 +3,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 14 * * *"   # daily, ~9 AM Eastern: log today's forecast, score past ones, refresh calibration and the 7/30-day lookback
+    # Twice a day, timed to when snow gets measured. GitHub can start scheduled runs late, so these leave room.
+    - cron: "40 11 * * *"   # 6:40 AM Eastern / 4:40 AM Mountain: overnight forecast, SNOTEL midnight reading, morning gauge reports
+    - cron: "40 18 * * *"   # 1:40 PM Eastern: volunteer (CoCoRaHS) reports that reach NOAA later in the day
   workflow_dispatch:
 permissions:
   contents: write

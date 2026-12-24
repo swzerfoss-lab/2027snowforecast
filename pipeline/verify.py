@@ -1,4 +1,4 @@
-"""Daily forecast-vs-actual loop. Run once a day (GitHub Actions does this).
+"""Daily forecast-vs-actual loop. GitHub Actions runs it twice a day (early morning and early afternoon Eastern).
 
 1. Log today's 16-day model forecast for the two resorts and for the stations where snow is measured.
 2. Pull recent measured snow at those stations.
@@ -177,7 +177,12 @@ def calibrate(obs, today):
 
 if __name__ == "__main__":
     today = dt.datetime.now(dt.timezone.utc).date()
-    log_forecasts(today.isoformat())
+    # The job runs twice a day; only the morning run logs a forecast, so every day is scored at the same issue time
+    issued = pd.read_csv(LOG, usecols=["issued"]).issued if LOG.exists() else pd.Series(dtype=str)
+    if today.isoformat() in set(issued):
+        print("forecast for", today, "already logged this morning; skipping")
+    else:
+        log_forecasts(today.isoformat())
     obs = fetch_obs(today)
     calibrate(obs, today)
     try:
