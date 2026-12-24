@@ -114,6 +114,8 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
 .report .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
 .report .big { font-size: 44px; }
 .report .big.none { color: var(--muted); }
+.stale { margin: 0; font-size: 13px; padding: 8px 10px; border-radius: 6px; color: var(--ink);
+  background: color-mix(in srgb, var(--warm) 14%, transparent); border-left: 3px solid var(--warm); }
 .report h3 { margin: 0; }
 .strip svg rect.miss { fill: none; stroke: var(--line); stroke-dasharray: 2 2; }
 .src { font-size: 12px; color: var(--muted); margin: 0; }
@@ -156,6 +158,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
     <div class="report">
       <div>
         <h3 class="label">Looking back · measured</h3>
+        <p class="stale" id="lookback-stale" hidden></p>
         <div class="pair" id="lookback"></div>
         <div class="chart-scroll strip"><div id="lookback-strip"></div></div>
         <p class="src" id="lookback-src"></p>
@@ -386,6 +389,10 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
       $("lookback-strip").innerHTML = ""; $("lookback-src").textContent = "";
       return;
     }
+    // Freshness check from the daily job: say so when every gauge for this resort has gone quiet
+    const hl = state.health?.resorts?.[state.resort], warn = $("lookback-stale");
+    warn.hidden = !hl || hl.ok;
+    if (hl && !hl.ok) warn.textContent = `Heads up: measured snow hasn't updated${hl.latest ? ` since ${short(hl.latest)}` : ""}, so these totals are probably missing recent snow.`;
     // Windows end yesterday, counted from the day the page is viewed (not the day the data was built),
     // so they line up with "Looking ahead", which starts today.
     const meas = Object.fromEntries(L.daily.map((d) => [d.date, d]));
@@ -550,6 +557,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
   [state.model, state.clim, state.meta] = await Promise.all([getJSON("model.json"), getJSON("climatology.json"), getJSON("meta.json")]);
   try { state.cal = await getJSON("calibration.json"); } catch (e) { state.cal = null; }
   try { state.look = await getJSON("lookback.json"); } catch (e) { state.look = null; }
+  try { state.health = await getJSON("health.json"); } catch (e) { state.health = null; }
   drawCalibration();
   drawScores();
   render();

@@ -36,6 +36,8 @@ Below the photo, the Snow report card puts measured snow over the last 7 and 30 
 - GHCN data comes from NOAA's per-station files (`pub/data/ghcn/daily/by_station/`), which pick up volunteer reports within days. The access-service query used before kept returning stale rows to the daily job. New rows are merged into the saved ones, and a source that's down keeps yesterday's file instead of failing the run.
 - Taos: Taos Powderhorn SNOTEL on the ski area. New snow is the daily rise in snow depth, so it's a floor.
 
+Data freshness: `pipeline/health.py` (called by `verify.py`) writes `app/health.json` with each gauge's latest measurement. A volunteer gauge is overdue after 9 days and SNOTEL after 4. When none of a resort's gauges are current, the snow report shows a warning, and the last workflow step (`python health.py --check`) fails the run so GitHub emails the repo owner. The site still deploys first. A single overdue gauge only adds a warning to the run.
+
 Run `cd pipeline && python lookback.py` to rebuild it from the saved files without network calls.
 
 ## Resort photos and live snowfall

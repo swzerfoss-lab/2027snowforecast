@@ -6,6 +6,7 @@
 4. Write app/calibration.json: a correction factor per region and lead-time bucket, shrunk toward 1.0
    until enough snow has been verified, so one odd storm can't swing the forecast.
 5. Write app/lookback.json: measured snow over the last 7 and 30 days at each resort (see lookback.py).
+6. Write app/health.json: whether each gauge is still reporting (see health.py).
 
 The resorts themselves have no free daily snow measurement, so the model is checked at the nearest
 measuring stations (same model, their location and elevation) and that region's correction is applied
@@ -13,7 +14,7 @@ to the resort.
 """
 import datetime as dt, gzip, io, json, pathlib, time, urllib.parse, urllib.request
 import numpy as np, pandas as pd
-import prepare, model_io, lookback
+import prepare, model_io, lookback, health
 from sites import SITES, RESORTS, DAILY, VERIFY_SITES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -183,3 +184,4 @@ if __name__ == "__main__":
         lookback.build(obs, today)   # measured snow over the last 7 and 30 days, for the app
     except Exception as e:           # never let the lookback card block the forecast check
         print("lookback failed:", e)
+    health.build(obs, today)         # is each gauge still reporting? (the workflow fails the run if not)
