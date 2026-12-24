@@ -31,8 +31,13 @@ SOURCES = {
                                  ("barnard", "Barnard", "ghcn", "US1VTWR0036")],
                        how="average of nearby valley gauges"),
     "taos": dict(stations=[("taos_powderhorn", "Taos Powderhorn SNOTEL", "snotel", "1168")],
-                 how="snow-depth sensor on the ski area"),
+                 how="snow-depth sensor on the ski area", on_mountain=True),
 }
+
+
+def season_start(today):
+    """Oct 1 of the snow season `today` falls in (seasons run Oct 1 - May 31, same as the app)."""
+    return dt.date(today.year if today.month >= 7 else today.year - 1, 10, 1)
 
 
 def km(a, b):
@@ -85,6 +90,14 @@ def build(obs, today):
                                    start=m.index[0].date().isoformat(),
                                    last_report=got.index.max().date().isoformat() if len(got) else None)
         out["resorts"][key] = dict(how=src["how"], stations=stations, windows=windows, daily=daily)
+        if src.get("on_mountain"):
+            # Measured on the mountain itself, so the app uses it for "season so far" (model fills unreported days)
+            s0 = season_start(today)
+            sdays = pd.date_range(s0, end, freq="D") if end >= s0 else pd.DatetimeIndex([])
+            ser = obs.get(src["stations"][0][0], pd.Series(dtype=float))
+            ser = ser[~ser.index.duplicated()].reindex(sdays) if len(ser) else pd.Series(index=sdays, dtype=float)
+            out["resorts"][key]["season"] = dict(start=s0.isoformat(), end=end.isoformat(),
+                                                 cm=[None if pd.isna(v) else round(float(v), 1) for v in ser])
     (APP / "lookback.json").write_text(json.dumps(out, indent=1))
     for key, r in out["resorts"].items():
         print(key, {w: (v["cm"], f"{v['days_reported']}/{v['days']} days") for w, v in r["windows"].items()})

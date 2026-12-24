@@ -115,7 +115,8 @@ def fetch_obs(today):
                 try:
                     body = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?" + urllib.parse.urlencode(dict(
                         stationTriplets=f"{v['id']}:NM:SNTL", elements="SNWD,WTEQ", duration="DAILY",
-                        beginDate=start, endDate=today.isoformat())), as_json=False, tries=3)
+                        beginDate=min(start, lookback.season_start(today).isoformat()),  # whole season, for Taos season-so-far
+                        endDate=today.isoformat())), as_json=False, tries=3)
                     json.loads(body)[0]["data"]                       # only save a well-formed answer
                     p.write_bytes(body)
                 except Exception as e:
