@@ -11,7 +11,7 @@ The resorts themselves have no free daily snow measurement, so the model is chec
 measuring stations (same model, their location and elevation) and that region's correction is applied
 to the resort.
 """
-import datetime as dt, json, pathlib, time, urllib.parse, urllib.request
+import datetime as dt, gzip, io, json, pathlib, time, urllib.parse, urllib.request
 import numpy as np, pandas as pd
 import prepare, model_io, lookback
 from sites import SITES, RESORTS, DAILY, VERIFY_SITES
@@ -72,26 +72,74 @@ def log_forecasts(issued):
     print("logged", len(new), "forecast days; log has", len(out))
 
 
+def ghcn_recent(sid, start, today):
+    """Recent GHCN-Daily rows for one station as a DataFrame (DATE, PRCP mm, SNOW mm, SNWD mm).
+
+    Reads NOAA's per-station file, which is rebuilt every day and carries volunteer reports a few days
+    after they're filed. The access-service query we used before kept handing the daily job the same
+    stale rows (nothing after Dec 12 by Dec 23), so it's only a fallback now.
+    """
+    try:
+        raw = gzip.decompress(get(f"https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_station/{sid}.csv.gz",
+                                  as_json=False, tries=3))
+        df = pd.read_csv(io.BytesIO(raw), header=None, dtype=str,
+                         names=["STATION", "DATE", "EL", "V", "M", "Q", "S", "T"])
+        df = df[df.EL.isin(["PRCP", "SNOW", "SNWD"]) & df.Q.isna()]          # drop values that failed NOAA QC
+        df["DATE"] = pd.to_datetime(df.DATE, format="%Y%m%d")
+        df = df[(df.DATE >= pd.Timestamp(start)) & (df.DATE <= pd.Timestamp(today))]
+        v = df.V.astype(float).where(df.EL != "PRCP", df.V.astype(float) / 10)  # PRCP is in tenths of mm
+        df = df.assign(V=v).pivot_table(index="DATE", columns="EL", values="V", aggfunc="last")
+    except Exception as e:
+        print("per-station file failed for", sid, e, "- trying the access service")
+        body = get("https://www.ncei.noaa.gov/access/services/data/v1?" + urllib.parse.urlencode(dict(
+            dataset="daily-summaries", stations=sid, startDate=start, endDate=today.isoformat(),
+            dataTypes="SNOW,SNWD,PRCP", units="metric", format="csv")), as_json=False, tries=3)
+        df = pd.read_csv(io.BytesIO(body), parse_dates=["DATE"]).set_index("DATE") if len(body) > 60 else pd.DataFrame()
+    return df.reindex(columns=["PRCP", "SNOW", "SNWD"])
+
+
 def fetch_obs(today):
+    """Refresh data/obs_recent and return station -> daily new snow (cm).
+
+    A source that is down keeps yesterday's saved file instead of failing the whole run, and new rows are
+    merged into the saved ones so a stale or partial answer can never erase days we already have.
+    """
     RECENT.mkdir(parents=True, exist_ok=True)
     start = (today - dt.timedelta(days=WINDOW_DAYS + 20)).isoformat()
     obs = {}
     for name, v in VERIFY.items():
-        if v["kind"] == "snotel":
-            body = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?" + urllib.parse.urlencode(dict(
-                stationTriplets=f"{v['id']}:NM:SNTL", elements="SNWD,WTEQ", duration="DAILY",
-                beginDate=start, endDate=today.isoformat())), as_json=False)
-            p = RECENT / f"sntl_{v['id']}.json"
-            p.write_bytes(body)
-            obs[name] = prepare.obs_snotel(v["id"], path=p)
-        else:
-            body = get("https://www.ncei.noaa.gov/access/services/data/v1?" + urllib.parse.urlencode(dict(
-                dataset="daily-summaries", stations=v["id"], startDate=start, endDate=today.isoformat(),
-                dataTypes="SNOW,SNWD,PRCP", units="metric", format="csv")), as_json=False)
-            p = RECENT / f"ghcn_{v['id']}.csv"
-            p.write_bytes(body)
-            obs[name] = prepare.obs_ghcn(v["id"], path=p) if len(body) > 60 else pd.Series(dtype=float)
-        print(name, "measured days:", int(obs[name].notna().sum()))
+        try:
+            if v["kind"] == "snotel":
+                p = RECENT / f"sntl_{v['id']}.json"
+                try:
+                    body = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?" + urllib.parse.urlencode(dict(
+                        stationTriplets=f"{v['id']}:NM:SNTL", elements="SNWD,WTEQ", duration="DAILY",
+                        beginDate=start, endDate=today.isoformat())), as_json=False, tries=3)
+                    json.loads(body)[0]["data"]                       # only save a well-formed answer
+                    p.write_bytes(body)
+                except Exception as e:
+                    print(name, "SNOTEL fetch failed, keeping the saved file:", e)
+                obs[name] = prepare.obs_snotel(v["id"], path=p) if p.exists() else pd.Series(dtype=float)
+            else:
+                p = RECENT / f"ghcn_{v['id']}.csv"
+                try:
+                    new = ghcn_recent(v["id"], start, today)
+                except Exception as e:
+                    print(name, "GHCN fetch failed, keeping the saved file:", e)
+                    new = pd.DataFrame(columns=["PRCP", "SNOW", "SNWD"])
+                old = (pd.read_csv(p, parse_dates=["DATE"]).set_index("DATE")[["PRCP", "SNOW", "SNWD"]]
+                       if p.exists() and p.stat().st_size > 60 else pd.DataFrame(columns=["PRCP", "SNOW", "SNWD"]))
+                df = new.combine_first(old) if len(old) else new
+                df = df[df.index >= pd.Timestamp(start)].sort_index()
+                df.insert(0, "STATION", v["id"])
+                df.index.name = "DATE"
+                df.reset_index().assign(DATE=lambda d: d.DATE.dt.strftime("%Y-%m-%d")).to_csv(p, index=False)
+                obs[name] = prepare.obs_ghcn(v["id"], path=p) if len(df) else pd.Series(dtype=float)
+        except Exception as e:
+            print(name, "skipped:", e)
+            obs[name] = pd.Series(dtype=float)
+        s = obs[name].dropna()
+        print(name, "measured days:", len(s), "latest:", s.index.max().date() if len(s) else None)
     return obs
 
 

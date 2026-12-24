@@ -6,7 +6,8 @@ in the same GitHub Actions run. Writes app/lookback.json.
 - Killington: no free measurement at the mountain, so it is the average of the nearby NWS volunteer
   (CoCoRaHS) and COOP gauges that reported each day. They sit in the valleys (350-490 m), so the
   mountain usually gets more. Volunteer reports reach NOAA about a week late, so recent days fill in
-  over time; the card says how many days are in.
+  over time (usually 3-6 days); the card says how far reports go. The Chittenden COOP gauge stopped
+  reporting in Oct 2026, so it's left out.
 - Taos: the Taos Powderhorn SNOTEL sensor sits on the ski area (3359 m). New snow is the daily rise in
   snow depth, which misses snow that settles the same day, so it is a floor.
 
@@ -21,13 +22,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RECENT = ROOT / "data" / "obs_recent"
 APP = ROOT / "app"
 WINDOWS = (7, 30)
+DAILY_DAYS = 45        # the app picks its 7/30-day windows from these, counted back from the day it's viewed
 
 # Which measuring stations stand in for each resort. Names match verify.VERIFY.
 SOURCES = {
     "killington": dict(stations=[("shrewsbury", "Shrewsbury", "ghcn", "US1VTRT0028"),
                                  ("pittsfield", "Pittsfield", "ghcn", "US1VTRT0034"),
-                                 ("barnard", "Barnard", "ghcn", "US1VTWR0036"),
-                                 ("chittenden", "Chittenden", "ghcn", "USC00431433")],
+                                 ("barnard", "Barnard", "ghcn", "US1VTWR0036")],
                        how="average of nearby valley gauges"),
     "taos": dict(stations=[("taos_powderhorn", "Taos Powderhorn SNOTEL", "snotel", "1168")],
                  how="snow-depth sensor on the ski area"),
@@ -58,7 +59,7 @@ def load_saved():
 def build(obs, today):
     """obs: station name -> daily new snow (cm) indexed by the day the snow fell. today: run date."""
     end = today - dt.timedelta(days=1)                  # yesterday is the last whole day
-    days = pd.date_range(end - dt.timedelta(days=max(WINDOWS) - 1), end, freq="D")
+    days = pd.date_range(end - dt.timedelta(days=DAILY_DAYS - 1), end, freq="D")
     ALL = {**SITES, **VERIFY_SITES}
     out = {"updated": today.isoformat(), "end": end.isoformat(), "resorts": {}}
     for key, src in SOURCES.items():
