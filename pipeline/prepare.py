@@ -11,12 +11,16 @@ def meteo(name):
     df["date"] = pd.to_datetime(df.pop("time"))
     return df.set_index("date")
 
+# Observers who read the gauge in the afternoon, so the value on day D is snow that fell on day D itself.
+AFTERNOON_READERS = {"USC00435416"}      # Mt Mansfield
+
 def obs_ghcn(station, path=None):
     df = pd.read_csv(path or ROOT / "obs" / f"ghcn_{station}.csv", parse_dates=["DATE"]).set_index("DATE")
-    # COOP observers read the gauge in the morning: the value on day D is mostly snow that fell on D-1.
-    # Shift so the target lines up with the calendar day the snow fell.
+    # Most observers read the gauge in the morning: the value on day D is mostly snow that fell on D-1.
+    # Shift those so the target lines up with the calendar day the snow fell.
+    # tests/test_pipeline.py checks the dates against the weather record for every training station.
     snow_cm = df["SNOW"] / 10.0
-    return snow_cm.shift(-1).rename("obs_snow_cm")
+    return (snow_cm if station in AFTERNOON_READERS else snow_cm.shift(-1)).rename("obs_snow_cm")
 
 def obs_snotel(sid, path=None):
     raw = json.loads(pathlib.Path(path or ROOT / "obs" / f"sntl_{sid}.json").read_text())
@@ -25,14 +29,15 @@ def obs_snotel(sid, path=None):
         code = el["stationElement"]["elementCode"]
         series[code] = pd.Series({pd.Timestamp(v["date"]): v.get("value") for v in el["values"]}, dtype=float)
     df = pd.DataFrame(series).asfreq("D")
-    # SNOTEL daily = midnight reading. New snow on day D ~ rise in depth from D to D+1 (inches -> cm).
-    d_depth = (df["SNWD"].shift(-1) - df["SNWD"]) * 2.54
-    d_swe = (df["WTEQ"].shift(-1) - df["WTEQ"]) * 2.54
+    # The value dated D includes the snow that fell on D, so new snow on day D = rise in depth from D-1 to D
+    # (inches -> cm). Dating it a day earlier taught the model to look for storms on the wrong day.
+    d_depth = df["SNWD"].diff() * 2.54
+    d_swe = df["WTEQ"].diff() * 2.54
     new = d_depth.where(d_depth >= 2.54, 0.0)          # ignore sensor jitter under 1 inch
     new = new.where(new < 90)                            # drop sensor spikes
     # Depth sensors miss snow that settles the same day; when SWE rose but depth didn't, keep NaN (unknown)
     new = new.mask((new == 0) & (d_swe >= 0.5))
-    new[(df["SNWD"].isna()) | (df["SNWD"].shift(-1).isna())] = np.nan
+    new[d_depth.isna()] = np.nan
     return new.rename("obs_snow_cm")
 
 def features(m, site):

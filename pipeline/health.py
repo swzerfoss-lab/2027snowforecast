@@ -18,7 +18,7 @@ import lookback
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "health.json"
 # How many days after a snow day its measurement should normally be in hand. Volunteer (CoCoRaHS) reports
-# reach NOAA 3-6 days late; a SNOTEL sensor is read daily, but a day's new snow needs the next day's reading.
+# reach NOAA 3-6 days late; a SNOTEL sensor is read daily.
 LIMIT_DAYS = {"ghcn": 9, "snotel": 4}
 
 

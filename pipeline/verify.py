@@ -3,8 +3,8 @@
 1. Log today's 16-day model forecast for the two resorts and for the stations where snow is measured.
 2. Pull recent measured snow at those stations.
 3. Score every logged forecast that now has a measurement, grouped by region and lead time.
-4. Write app/calibration.json: a correction factor per region and lead-time bucket, shrunk toward 1.0
-   until enough snow has been verified, so one odd storm can't swing the forecast.
+4. Write app/calibration.json: a correction factor per region and lead-time bucket. Each day counts once,
+   and any one storm can move the factor by at most 10%.
 5. Write app/lookback.json: measured snow over the last 7 and 30 days at each resort (see lookback.py).
 6. Write app/health.json: whether each gauge is still reporting (see health.py).
 
@@ -32,7 +32,8 @@ VERIFY = {
     "red_river_pass": dict(region="NM", kind="snotel", id="715"),
 }
 BUCKETS = [(0, 2, "Days 1–3"), (3, 6, "Days 4–7"), (7, 15, "Days 8–16")]
-PRIOR_CM = 60.0          # shrinkage: act as if 60 cm had already verified perfectly
+PRIOR_CM = 100.0         # shrinkage: act as if 100 cm had already verified perfectly
+STORM_CAP_CM = 10.0      # one storm's miss counts for at most this much, so it moves the factor <= 10%
 WINDOW_DAYS = 120        # only recent verification counts (this season, roughly)
 CLAMP = (0.5, 2.0)
 
@@ -50,7 +51,7 @@ def get(url, as_json=True, tries=5):
 
 
 def log_forecasts(issued):
-    model = model_io.load()
+    model, version = model_io.load(), model_io.version()
     rows = []
     ALL = {**SITES, **VERIFY_SITES}
     for name, s in {**RESORTS, **{k: ALL[k] for k in VERIFY}}.items():
@@ -63,9 +64,11 @@ def log_forecasts(issued):
         f = prepare.features(m, s)
         pred = model_io.predict(model, f)
         today = m.index[1]  # index 0 is yesterday (past_days=1), kept only for the "previous day" features
-        for date, p, raw in zip(m.index[1:], pred[1:], m["snowfall_sum"].values[1:]):
+        # The weather inputs are saved too, so a missed storm can be replayed later.
+        for (date, w), p in zip(m.iloc[1:].iterrows(), pred[1:]):
             rows.append(dict(issued=issued, site=name, target=date.date().isoformat(),
-                             lead=(date - today).days, pred_cm=round(float(p), 2), raw_cm=float(raw)))
+                             lead=(date - today).days, pred_cm=round(float(p), 2), raw_cm=float(w["snowfall_sum"]),
+                             model=version, **{c: w[c] for c in DAILY if c != "snowfall_sum"}))
     new = pd.DataFrame(rows)
     old = pd.read_csv(LOG) if LOG.exists() else pd.DataFrame(columns=new.columns)
     out = pd.concat([old[old.issued != issued], new]).sort_values(["issued", "site", "lead"])
@@ -145,32 +148,55 @@ def fetch_obs(today):
     return obs
 
 
-def calibrate(obs, today):
+def storm_ids(days):
+    """Number each day's storm: snowy days (measured or forecast), bridging one quiet day. 0 = no storm."""
+    ids, cur, last = [], 0, None
+    for date, amount in days[["obs_cm", "pred_cm"]].max(axis=1).items():
+        if amount >= 1.0:
+            if last is None or (date - last).days > 2:
+                cur += 1
+            last = date
+            ids.append(cur)
+        else:
+            ids.append(0)
+    return np.array(ids, dtype=int)
+
+
+def correction(days):
+    """Correction factor from one row per day (obs_cm, pred_cm), limiting what any one storm can add."""
+    if not len(days):
+        return 1.0
+    miss = (days.obs_cm - days.pred_cm).groupby(storm_ids(days)).sum().clip(-STORM_CAP_CM, STORM_CAP_CM)
+    return float(np.clip(1 + miss.sum() / (days.pred_cm.sum() + PRIOR_CM), *CLAMP))
+
+
+def calibrate(obs, today, version):
+    """version: only forecasts made by this model count; a retrained model starts with a clean record."""
     log = pd.read_csv(LOG)
     log = log[log.site.isin(VERIFY)]
+    log = log[log["model"] == version] if "model" in log else log.iloc[:0]
     pairs = []
     for name, s in obs.items():
-        s = s.dropna()
-        s.index = s.index.strftime("%Y-%m-%d")
-        g = log[log.site == name].copy()
-        g["obs_cm"] = g.target.map(s)
-        pairs.append(g.dropna(subset=["obs_cm"]))
-    pairs = pd.concat(pairs) if pairs else pd.DataFrame()
-    cutoff = (today - dt.timedelta(days=WINDOW_DAYS)).isoformat()
-    if len(pairs):
-        pairs = pairs[(pairs.target >= cutoff) & (pairs.target < today.isoformat())]
-        pairs["region"] = pairs.site.map({k: v["region"] for k, v in VERIFY.items()})
+        g = log[log.site == name]
+        g = g.assign(target=pd.to_datetime(g.target))
+        pairs.append(g.assign(obs_cm=g.target.map(s.dropna())).dropna(subset=["obs_cm"]))
+    pairs = pd.concat(pairs)
+    cutoff = pd.Timestamp(today) - pd.Timedelta(days=WINDOW_DAYS)
+    pairs = pairs[(pairs.target >= cutoff) & (pairs.target < pd.Timestamp(today))]
+    region_of = pairs.site.map({k: v["region"] for k, v in VERIFY.items()})
 
-    out = {"updated": today.isoformat(), "window_days": WINDOW_DAYS, "prior_cm": PRIOR_CM, "regions": {}}
+    out = {"updated": today.isoformat(), "window_days": WINDOW_DAYS, "prior_cm": PRIOR_CM,
+           "storm_cap_cm": STORM_CAP_CM, "model": version, "regions": {}}
     for region in ["VT", "NM"]:
         rows = []
         for lo, hi, label in BUCKETS:
-            g = pairs[(pairs.region == region) & pairs.lead.between(lo, hi)] if len(pairs) else pairs
-            o, p = (float(g.obs_cm.sum()), float(g.pred_cm.sum())) if len(g) else (0.0, 0.0)
-            factor = float(np.clip((o + PRIOR_CM) / (p + PRIOR_CM), *CLAMP))
-            rows.append(dict(min_lead=lo, max_lead=hi, label=label, factor=round(factor, 3),
-                             days=int(len(g)), obs_cm=round(o, 1), pred_cm=round(p, 1),
-                             snow_days=int((g.obs_cm >= 2.5).sum()) if len(g) else 0))
+            g = pairs[(region_of == region) & pairs.lead.between(lo, hi)]
+            # Several gauges and several forecasts cover the same day; average them so the day counts once.
+            days = g.groupby(["target", "site"])[["obs_cm", "pred_cm"]].mean().groupby("target").mean()
+            rows.append(dict(min_lead=lo, max_lead=hi, label=label, factor=round(correction(days), 3),
+                             days=int(len(days)), obs_cm=round(float(days.obs_cm.sum()), 1),
+                             pred_cm=round(float(days.pred_cm.sum()), 1),
+                             snow_days=int((days.obs_cm >= 2.5).sum())))
         out["regions"][region] = rows
     (APP / "calibration.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out["regions"], indent=1))
@@ -185,7 +211,7 @@ if __name__ == "__main__":
     else:
         log_forecasts(today.isoformat())
     obs = fetch_obs(today)
-    calibrate(obs, today)
+    calibrate(obs, today, model_io.version())
     try:
         lookback.build(obs, today)   # measured snow over the last 7 and 30 days, for the app
     except Exception as e:           # never let the lookback card block the forecast check

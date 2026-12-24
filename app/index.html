@@ -484,7 +484,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
     for (const [reg, name] of [["VT", "Killington (checked at Shrewsbury, Pittsfield, Barnard, Chittenden)"], ["NM", "Taos (checked at Taos Powderhorn, Red River Pass)"]])
       for (const b of c.regions[reg]) rows.push(`<tr><td>${b === c.regions[reg][0] ? name : ""}</td><td>${b.label}</td><td>${b.days}</td><td>${fmt(b.pred_cm, 1)}${U()}</td><td>${fmt(b.obs_cm, 1)}${U()}</td><td>${pct(b.factor)}</td></tr>`);
     $("cal").innerHTML = `<thead><tr><th>Resort</th><th>Forecast range</th><th>Days checked</th><th>Forecast</th><th>Measured</th><th>Adjustment</th></tr></thead><tbody>${rows.join("")}</tbody>`;
-    $("cal-sub").textContent = `Every day the site saves its forecast, then checks it against measured snow at nearby stations once reports come in (volunteer reports take about a week). Forecasts are nudged by how far off they've been over the last ${c.window_days} days. The nudge stays small until a fair amount of snow has been checked. Updated ${c.updated}.`;
+    $("cal-sub").textContent = `Every day the site saves its forecast, then checks it against measured snow at nearby stations once reports come in (volunteer reports take about a week). Forecasts are nudged by how far off they've been over the last ${c.window_days} days. Each day counts once, and no single storm can move a nudge by more than 10%. When the model is updated, its record starts over. Updated ${c.updated}.`;
   }
 
   function drawScores() {

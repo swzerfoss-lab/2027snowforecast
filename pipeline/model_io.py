@@ -1,11 +1,15 @@
 """Evaluate the exported tree model (app/model.json) exactly the way the browser does."""
-import json, pathlib
+import hashlib, json, pathlib
 import numpy as np
 
 APP = pathlib.Path(__file__).resolve().parent.parent / "app"
 
 def load():
     return json.loads((APP / "model.json").read_text())
+
+def version():
+    """Short fingerprint of the current model, so logged forecasts can be tied to the model that made them."""
+    return hashlib.sha1((APP / "model.json").read_bytes()).hexdigest()[:8]
 
 def predict(model, df):
     raw = np.full(len(df), model["baseline"])
