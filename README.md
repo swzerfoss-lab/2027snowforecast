@@ -32,7 +32,8 @@ Open-Meteo's free tier has a daily request limit per IP; the history download is
 
 ## Snow report: looking back and ahead
 Below the photo, the Snow report card puts measured snow over the last 7 and 30 days next to the model's next 7 and 16 days. `pipeline/lookback.py` builds `app/lookback.json` from the same recent measurements the daily check pulls (`data/obs_recent`), and `verify.py` refreshes it every day.
-- Killington: average of the nearby valley gauges that reported each day (CoCoRaHS volunteers at Shrewsbury, Pittsfield and Barnard, plus the Chittenden COOP). The mountain usually gets more, and volunteer reports reach NOAA about a week late, so the card says how many days are in and shows the model's estimate for the same days.
+- Killington: average of the nearby valley gauges that reported each day (CoCoRaHS volunteers at Shrewsbury, Pittsfield and Barnard; the Chittenden COOP stopped reporting in Oct 2026). The mountain usually gets more, and volunteer reports reach NOAA a few days late, so the card says how far reports go and shows the model's estimate for the same days. The 7- and 30-day windows end yesterday, counted from the day the page is viewed.
+- GHCN data comes from NOAA's per-station files (`pub/data/ghcn/daily/by_station/`), which pick up volunteer reports within days. The access-service query used before kept returning stale rows to the daily job. New rows are merged into the saved ones, and a source that's down keeps yesterday's file instead of failing the run.
 - Taos: Taos Powderhorn SNOTEL on the ski area. New snow is the daily rise in snow depth, so it's a floor.
 
 Run `cd pipeline && python lookback.py` to rebuild it from the saved files without network calls.

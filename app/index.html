@@ -105,15 +105,15 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
 .photo-credit { position: absolute; right: 10px; bottom: 7px; z-index: 2; font: 400 10px var(--mono); color: rgba(255,255,255,.8);
   text-shadow: 0 1px 2px rgba(0,0,0,.6); max-width: 75%; text-align: right; }
 .photo-credit a { color: inherit; }
-@media (max-width: 560px) { .photo-hero .resort-name { font-size: 40px; } .photo-hero .stat .big { font-size: 40px; } }
+@media (max-width: 560px) { .photo-hero .resort-name { font-size: 40px; } .photo-hero .stat .big { font-size: 40px; }
+  .photo-hero .hero-body { padding-top: 92px; padding-bottom: 36px; } .photo-credit .wm { display: none; } }
 /* Lookback vs look-ahead */
 .report { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
 .report > div { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .report > div + div { border-left: 1px solid var(--line); padding-left: 18px; margin-left: 18px; }
 .report .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
 .report .big { font-size: 44px; }
-.report .big.pending { color: var(--muted); font-size: 30px; line-height: 1.45; }
-.report .big.partial { color: var(--muted); }
+.report .big.none { color: var(--muted); }
 .report h3 { margin: 0; }
 .strip svg rect.miss { fill: none; stroke: var(--line); stroke-dasharray: 2 2; }
 .src { font-size: 12px; color: var(--muted); margin: 0; }
@@ -386,42 +386,56 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
       $("lookback-strip").innerHTML = ""; $("lookback-src").textContent = "";
       return;
     }
-    $("lookback").innerHTML = ["7", "30"].map((w) => {
-      const r = L.windows[w], end = addDays(r.start, r.days - 1), est = modelSum(r.start, end);
-      const estNote = est == null ? "" : `<span class="note">model estimate at mid-mountain: ${fmt(est)}${U()}</span>`;
-      if (!r.days_reported) return `<div class="stat"><span class="label">Last ${w} days</span><span class="big pending">Not in yet</span>
-        <span class="note">reports for ${short(r.start)} – ${short(end)} haven't arrived</span>${estNote}</div>`;
-      const cover = r.days_reported < r.days ? `${r.days_reported} of ${r.days} days reported, through ${short(r.last_report)}` : `${short(r.start)} – ${short(end)}`;
-      return `<div class="stat"><span class="label">Last ${w} days</span><span class="big${r.days_reported * 2 < r.days ? " partial" : ""}">${fmt(r.cm)}<span class="u">${U()}</span></span>
+    // Windows end yesterday, counted from the day the page is viewed (not the day the data was built),
+    // so they line up with "Looking ahead", which starts today.
+    const meas = Object.fromEntries(L.daily.map((d) => [d.date, d]));
+    const span = (start, end) => { const out = []; for (let d = start; d <= end; d = addDays(d, 1)) out.push(meas[d] || { date: d, cm: null, n: 0 }); return out; };
+    const end = addDays(today, -1);
+    const range = (a, b) => { const A = dt(a), B = dt(b);
+      return A.getUTCMonth() === B.getUTCMonth() ? `${short(a)} – ${B.getUTCDate()}` : `${short(a)} – ${short(b)}`; };
+    $("lookback").innerHTML = [7, 30].map((w) => {
+      const start = addDays(today, -w), dd = span(start, end);
+      const got = dd.filter((d) => d.cm != null), cm = got.reduce((s, d) => s + d.cm, 0);
+      const est = modelSum(start, end);
+      const estNote = est == null ? "" : `<span class="note">model estimate for these days: ${fmt(est)}${U()}</span>`;
+      const head = `<span class="label">Last ${w} days</span>`;
+      if (!got.length) return `<div class="stat">${head}<span class="big none">–</span>
+        <span class="note">no gauge reports yet for ${range(start, end)}</span>${estNote}</div>`;
+      const last = got[got.length - 1].date, missing = dd.length - got.length;
+      const cover = !missing ? range(start, end)
+        : last < end ? `reported through ${short(last)}, ${missing} day${missing > 1 ? "s" : ""} still to come`
+        : `${missing} day${missing > 1 ? "s" : ""} not reported`;
+      return `<div class="stat">${head}<span class="big">${fmt(cm)}<span class="u">${U()}</span></span>
         <span class="note">${cover}</span>${estNote}</div>`;
     }).join("");
 
-    // 30 days of measured snow, one bar a day; dashed outline = not reported yet
-    const dd = L.daily, n = dd.length, gap = 2, H = 74, top = 14, base = 52;
+    // 30 days of measured snow, one bar a day; dashed outline = not reported yet; shaded = last 7 days
+    const dd = span(addDays(today, -30), end), n = dd.length, gap = 2, H = 92, top = 16, base = 66;
     const avail = Math.max(260, $("lookback-strip").parentElement.clientWidth || 400);
     const bw = Math.max(5, Math.floor((avail - 4) / n) - gap), W = n * (bw + gap);
     const maxCm = Math.max(2.5, ...dd.map((d) => d.cm || 0));
-    let g = `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+    const xs = (n - 7) * (bw + gap) - gap / 2;
+    let g = `<rect x="${xs}" y="0" width="${W - xs}" height="${base}" fill="var(--snow-soft)" opacity=".35"/>`;
+    g += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
     dd.forEach((d, i) => {
       const x = i * (bw + gap), tip = `${short(d.date)}: ${d.cm == null ? "not reported yet" : fmt(d.cm) + U() + (d.n > 1 ? ` (average of ${d.n} gauges)` : "")}`;
-      if (d.cm == null) g += `<rect class="miss" x="${x + .5}" y="${base - 8}" width="${bw - 1}" height="8" rx="2"><title>${tip}</title></rect>`;
+      if (d.cm == null) g += `<rect class="miss" x="${x + .5}" y="${base - 8}" width="${bw - 1}" height="8" rx="2"></rect>`;
       else { const h = Math.max(d.cm > 0 ? 3 : 1, (d.cm / maxCm) * (base - top));
-        g += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="2" fill="${d.cm > 0 ? "var(--snow)" : "var(--line)"}"><title>${tip}</title></rect>`; }
+        g += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="2" fill="${d.cm > 0 ? "var(--snow)" : "var(--line)"}"></rect>`; }
       g += `<rect x="${x - gap / 2}" y="0" width="${bw + gap}" height="${H}" fill="transparent"><title>${tip}</title></rect>`;
     });
-    const xs = (n - 7) * (bw + gap) - gap / 2;
-    g += `<line x1="${xs}" x2="${xs}" y1="${top - 10}" y2="${base}" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
-    g += `<text x="0" y="${H - 6}">${short(dd[0].date).slice(4)}</text><text x="${xs + 4}" y="${top - 2}">last 7</text><text x="${W}" y="${H - 6}" text-anchor="end">${short(dd[n - 1].date).slice(4)}</text>`;
+    g += `<text x="0" y="${H - 8}">${short(dd[0].date).slice(4)}</text><text x="${W}" y="${H - 8}" text-anchor="end">${short(end).slice(4)}</text>`;
     const big = dd.reduce((a, b) => ((b.cm || 0) > (a.cm || 0) ? b : a));
-    if (big.cm > 0) { const i = dd.indexOf(big), h = (big.cm / maxCm) * (base - top);
-      g += `<text class="val" x="${Math.min(W - 14, Math.max(14, i * (bw + gap) + bw / 2))}" y="${base - h - 3}" text-anchor="middle">${fmt(big.cm)}</text>`; }
+    if (big.cm >= 0.25) { const i = dd.indexOf(big), h = (big.cm / maxCm) * (base - top);
+      g += `<text class="val" x="${Math.min(W - 14, Math.max(14, i * (bw + gap) + bw / 2))}" y="${base - h - 4}" text-anchor="middle">${fmt(big.cm)}</text>`; }
     $("lookback-strip").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;max-width:none" role="img" aria-label="Measured snow each day for the last 30 days">${g}</svg>`;
 
     const used = L.stations.filter((s) => s.last_report && s.last_report >= dd[0].date);
     const names = used.map((s) => `${s.name} (${elev(s.elev_m)}, ${dist(s.km)} away)`).join(", ");
+    const latest = used.map((s) => s.last_report).sort().pop();
     $("lookback-src").textContent = state.resort === "taos"
-      ? `Measured by the ${names || "Taos Powderhorn SNOTEL sensor"} on the ski area. New snow is the daily rise in snow depth, which misses snow that settles the same day, so treat these as a floor. Updated ${short(state.look.updated)}.`
-      : `Average of the volunteer and NWS snow gauges near Killington that reported each day: ${names || "none so far"}. They sit in the valleys, so the mountain usually gets more. Volunteer reports reach NOAA about a week late, so recent days fill in over time. Updated ${short(state.look.updated)}.`;
+      ? `Measured by the ${names || "Taos Powderhorn SNOTEL sensor"} on the ski area. New snow is the daily rise in snow depth, which misses snow that settles the same day, so treat these as a floor. Dashed boxes are days not reported yet; the shaded part is the last 7 days. Updated ${short(state.look.updated)}.`
+      : `Average of the volunteer snow gauges near Killington that reported each day: ${names || "none so far"}. They sit in the valleys, so the mountain usually gets more. Their reports reach NOAA a few days late, so dashed boxes are days still to come${latest ? ` (latest report: ${short(latest)})` : ""}. The shaded part is the last 7 days. Updated ${short(state.look.updated)}.`;
   }
 
   function drawHero(days, today, st, o, src) {
@@ -491,7 +505,7 @@ th { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercas
     const ph = PHOTOS[key], img = $("hero-img");
     if (img.getAttribute("src") !== ph.src) img.src = ph.src;
     img.style.objectPosition = ph.pos;
-    $("photo-credit").innerHTML = `Photo: <a href="${ph.page}" target="_blank" rel="noopener">${ph.author}</a> · <a href="${ph.licenseUrl}" target="_blank" rel="noopener">${ph.license}</a> · Wikimedia Commons`;
+    $("photo-credit").innerHTML = `Photo: <a href="${ph.page}" target="_blank" rel="noopener">${ph.author}</a> · <a href="${ph.licenseUrl}" target="_blank" rel="noopener">${ph.license}</a><span class="wm"> · Wikimedia Commons</span>`;
   }
 
   async function drawSnowNow(key) {
