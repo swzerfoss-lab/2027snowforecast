@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-24",
- "end": "2026-12-23",
+ "updated": "2026-12-25",
+ "end": "2026-12-24",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -27,25 +27,20 @@
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 3,
+     "days_reported": 2,
      "cm": 0.7,
-     "start": "2026-12-17",
+     "start": "2026-12-18",
      "last_report": "2026-12-19"
     },
     "30": {
      "days": 30,
-     "days_reported": 25,
+     "days_reported": 24,
      "cm": 21.8,
-     "start": "2026-11-24",
+     "start": "2026-11-25",
      "last_report": "2026-12-19"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-09",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-10",
      "cm": 0.0,
@@ -265,6 +260,11 @@
      "date": "2026-12-23",
      "cm": null,
      "n": 0
+    },
+    {
+     "date": "2026-12-24",
+     "cm": null,
+     "n": 0
     }
    ]
   },
@@ -275,7 +275,7 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-22"
+     "last_report": "2026-12-23"
     }
    ],
    "windows": {
@@ -283,23 +283,18 @@
      "days": 7,
      "days_reported": 6,
      "cm": 15.2,
-     "start": "2026-12-17",
-     "last_report": "2026-12-22"
+     "start": "2026-12-18",
+     "last_report": "2026-12-23"
     },
     "30": {
      "days": 30,
      "days_reported": 29,
      "cm": 35.6,
-     "start": "2026-11-24",
-     "last_report": "2026-12-22"
+     "start": "2026-11-25",
+     "last_report": "2026-12-23"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-09",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-10",
      "cm": 0.0,
@@ -517,13 +512,18 @@
     },
     {
      "date": "2026-12-23",
+     "cm": 0.0,
+     "n": 1
+    },
+    {
+     "date": "2026-12-24",
      "cm": null,
      "n": 0
     }
    ],
    "season": {
     "start": "2026-10-01",
-    "end": "2026-12-23",
+    "end": "2026-12-24",
     "cm": [
      0.0,
      0.0,
@@ -607,6 +607,7 @@
      0.0,
      0.0,
      15.2,
+     0.0,
      0.0,
      null
     ]
