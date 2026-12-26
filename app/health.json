@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "resorts": {
   "killington": {
    "ok": true,
@@ -10,7 +10,7 @@
      "id": "US1VTRT0028",
      "kind": "ghcn",
      "last": "2026-12-19",
-     "days_behind": 6,
+     "days_behind": 7,
      "limit": 9,
      "stale": false
     },
@@ -19,7 +19,7 @@
      "id": "US1VTRT0034",
      "kind": "ghcn",
      "last": "2026-12-17",
-     "days_behind": 8,
+     "days_behind": 9,
      "limit": 9,
      "stale": false
     },
@@ -28,7 +28,7 @@
      "id": "US1VTWR0036",
      "kind": "ghcn",
      "last": "2026-12-18",
-     "days_behind": 7,
+     "days_behind": 8,
      "limit": 9,
      "stale": false
     }
@@ -36,13 +36,13 @@
   },
   "taos": {
    "ok": true,
-   "latest": "2026-12-23",
+   "latest": "2026-12-24",
    "gauges": [
     {
      "name": "Taos Powderhorn SNOTEL",
      "id": "1168",
      "kind": "snotel",
-     "last": "2026-12-23",
+     "last": "2026-12-24",
      "days_behind": 2,
      "limit": 4,
      "stale": false
