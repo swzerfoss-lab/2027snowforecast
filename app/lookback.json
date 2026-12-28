@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-27",
- "end": "2026-12-26",
+ "updated": "2026-12-28",
+ "end": "2026-12-27",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -9,43 +9,38 @@
      "name": "Shrewsbury",
      "elev_m": 446,
      "km": 11.8,
-     "last_report": "2026-12-19"
+     "last_report": "2026-12-25"
     },
     {
      "name": "Pittsfield",
      "elev_m": 348,
      "km": 14.6,
-     "last_report": "2026-12-17"
+     "last_report": "2026-12-19"
     },
     {
      "name": "Barnard",
      "elev_m": 491,
      "km": 20.7,
-     "last_report": "2026-12-18"
+     "last_report": "2026-12-25"
     }
    ],
    "windows": {
     "7": {
      "days": 7,
-     "days_reported": 0,
-     "cm": 0.0,
-     "start": "2026-12-20",
-     "last_report": null
+     "days_reported": 5,
+     "cm": 4.7,
+     "start": "2026-12-21",
+     "last_report": "2026-12-25"
     },
     "30": {
      "days": 30,
-     "days_reported": 22,
-     "cm": 21.8,
-     "start": "2026-11-27",
-     "last_report": "2026-12-19"
+     "days_reported": 27,
+     "cm": 29.1,
+     "start": "2026-11-28",
+     "last_report": "2026-12-25"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-12",
-     "cm": 4.4,
-     "n": 2
-    },
     {
      "date": "2026-11-13",
      "cm": 0.0,
@@ -228,41 +223,46 @@
     },
     {
      "date": "2026-12-19",
-     "cm": 0.5,
-     "n": 1
+     "cm": 0.6,
+     "n": 3
     },
     {
      "date": "2026-12-20",
-     "cm": null,
-     "n": 0
+     "cm": 2.5,
+     "n": 2
     },
     {
      "date": "2026-12-21",
-     "cm": null,
-     "n": 0
+     "cm": 1.9,
+     "n": 2
     },
     {
      "date": "2026-12-22",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 2
     },
     {
      "date": "2026-12-23",
-     "cm": null,
-     "n": 0
+     "cm": 0.0,
+     "n": 1
     },
     {
      "date": "2026-12-24",
-     "cm": null,
-     "n": 0
+     "cm": 0.1,
+     "n": 2
     },
     {
      "date": "2026-12-25",
+     "cm": 2.6,
+     "n": 2
+    },
+    {
+     "date": "2026-12-26",
      "cm": null,
      "n": 0
     },
     {
-     "date": "2026-12-26",
+     "date": "2026-12-27",
      "cm": null,
      "n": 0
     }
@@ -275,7 +275,7 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-25"
+     "last_report": "2026-12-26"
     }
    ],
    "windows": {
@@ -283,23 +283,18 @@
      "days": 7,
      "days_reported": 6,
      "cm": 15.2,
-     "start": "2026-12-20",
-     "last_report": "2026-12-25"
+     "start": "2026-12-21",
+     "last_report": "2026-12-26"
     },
     "30": {
      "days": 30,
      "days_reported": 29,
      "cm": 35.6,
-     "start": "2026-11-27",
-     "last_report": "2026-12-25"
+     "start": "2026-11-28",
+     "last_report": "2026-12-26"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-12",
-     "cm": 0.0,
-     "n": 1
-    },
     {
      "date": "2026-11-13",
      "cm": 17.8,
@@ -517,13 +512,18 @@
     },
     {
      "date": "2026-12-26",
+     "cm": 0.0,
+     "n": 1
+    },
+    {
+     "date": "2026-12-27",
      "cm": null,
      "n": 0
     }
    ],
    "season": {
     "start": "2026-10-01",
-    "end": "2026-12-26",
+    "end": "2026-12-27",
     "cm": [
      0.0,
      0.0,
@@ -607,6 +607,7 @@
      0.0,
      0.0,
      15.2,
+     0.0,
      0.0,
      0.0,
      0.0,
