@@ -41,9 +41,9 @@
     "max_lead": 2,
     "label": "Days 1\u20133",
     "factor": 0.75,
-    "days": 186,
+    "days": 192,
     "obs_cm": 149.9,
-    "pred_cm": 219.6,
+    "pred_cm": 220.0,
     "snow_days": 28
    },
    {
@@ -51,19 +51,19 @@
     "max_lead": 6,
     "label": "Days 4\u20137",
     "factor": 0.5,
-    "days": 228,
+    "days": 234,
     "obs_cm": 195.6,
-    "pred_cm": 479.7,
+    "pred_cm": 481.9,
     "snow_days": 33
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 0.609,
-    "days": 400,
+    "factor": 0.597,
+    "days": 418,
     "obs_cm": 360.7,
-    "pred_cm": 630.6,
+    "pred_cm": 644.5,
     "snow_days": 64
    }
   ]

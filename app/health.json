@@ -36,14 +36,14 @@
   },
   "taos": {
    "ok": true,
-   "latest": "2026-12-26",
+   "latest": "2026-12-27",
    "gauges": [
     {
      "name": "Taos Powderhorn SNOTEL",
      "id": "1168",
      "kind": "snotel",
-     "last": "2026-12-26",
-     "days_behind": 3,
+     "last": "2026-12-27",
+     "days_behind": 2,
      "limit": 4,
      "stale": false
     }
