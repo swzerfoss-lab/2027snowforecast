@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "resorts": {
   "killington": {
    "ok": true,
-   "latest": "2026-12-26",
+   "latest": "2026-12-27",
    "gauges": [
     {
      "name": "Shrewsbury",
      "id": "US1VTRT0028",
      "kind": "ghcn",
-     "last": "2026-12-26",
+     "last": "2026-12-27",
      "days_behind": 3,
      "limit": 9,
      "stale": false
@@ -18,8 +18,8 @@
      "name": "Pittsfield",
      "id": "US1VTRT0034",
      "kind": "ghcn",
-     "last": "2026-12-21",
-     "days_behind": 8,
+     "last": "2026-12-27",
+     "days_behind": 3,
      "limit": 9,
      "stale": false
     },
@@ -27,8 +27,8 @@
      "name": "Barnard",
      "id": "US1VTWR0036",
      "kind": "ghcn",
-     "last": "2026-12-25",
-     "days_behind": 4,
+     "last": "2026-12-27",
+     "days_behind": 3,
      "limit": 9,
      "stale": false
     }
@@ -36,13 +36,13 @@
   },
   "taos": {
    "ok": true,
-   "latest": "2026-12-27",
+   "latest": "2026-12-28",
    "gauges": [
     {
      "name": "Taos Powderhorn SNOTEL",
      "id": "1168",
      "kind": "snotel",
-     "last": "2026-12-27",
+     "last": "2026-12-28",
      "days_behind": 2,
      "limit": 4,
      "stale": false
