@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "resorts": {
   "killington": {
    "ok": true,
@@ -10,7 +10,7 @@
      "id": "US1VTRT0028",
      "kind": "ghcn",
      "last": "2026-12-27",
-     "days_behind": 3,
+     "days_behind": 4,
      "limit": 9,
      "stale": false
     },
@@ -19,7 +19,7 @@
      "id": "US1VTRT0034",
      "kind": "ghcn",
      "last": "2026-12-27",
-     "days_behind": 3,
+     "days_behind": 4,
      "limit": 9,
      "stale": false
     },
@@ -28,7 +28,7 @@
      "id": "US1VTWR0036",
      "kind": "ghcn",
      "last": "2026-12-27",
-     "days_behind": 3,
+     "days_behind": 4,
      "limit": 9,
      "stale": false
     }
@@ -43,7 +43,7 @@
      "id": "1168",
      "kind": "snotel",
      "last": "2026-12-28",
-     "days_behind": 2,
+     "days_behind": 3,
      "limit": 4,
      "stale": false
     }
