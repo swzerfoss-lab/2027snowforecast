@@ -8,31 +8,31 @@
     "min_lead": 0,
     "max_lead": 2,
     "label": "Days 1\u20133",
-    "factor": 1.72,
-    "days": 196,
-    "obs_cm": 170.6,
-    "pred_cm": 74.1,
-    "snow_days": 19
+    "factor": 1.909,
+    "days": 204,
+    "obs_cm": 272.2,
+    "pred_cm": 114.1,
+    "snow_days": 27
    },
    {
     "min_lead": 3,
     "max_lead": 6,
     "label": "Days 4\u20137",
-    "factor": 1.504,
-    "days": 246,
-    "obs_cm": 235.6,
-    "pred_cm": 136.5,
-    "snow_days": 28
+    "factor": 1.753,
+    "days": 252,
+    "obs_cm": 311.8,
+    "pred_cm": 152.1,
+    "snow_days": 34
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 1.137,
-    "days": 431,
-    "obs_cm": 434.6,
-    "pred_cm": 375.1,
-    "snow_days": 56
+    "factor": 1.568,
+    "days": 449,
+    "obs_cm": 663.2,
+    "pred_cm": 401.1,
+    "snow_days": 74
    }
   ],
   "NM": [
@@ -41,9 +41,9 @@
     "max_lead": 2,
     "label": "Days 1\u20133",
     "factor": 0.748,
-    "days": 200,
+    "days": 203,
     "obs_cm": 149.9,
-    "pred_cm": 220.4,
+    "pred_cm": 220.7,
     "snow_days": 28
    },
    {
@@ -51,19 +51,19 @@
     "max_lead": 6,
     "label": "Days 4\u20137",
     "factor": 0.5,
-    "days": 240,
+    "days": 243,
     "obs_cm": 195.6,
-    "pred_cm": 485.4,
+    "pred_cm": 487.9,
     "snow_days": 33
    },
    {
     "min_lead": 7,
     "max_lead": 15,
     "label": "Days 8\u201316",
-    "factor": 0.595,
-    "days": 434,
+    "factor": 0.593,
+    "days": 442,
     "obs_cm": 360.7,
-    "pred_cm": 647.6,
+    "pred_cm": 648.9,
     "snow_days": 64
    }
   ]
