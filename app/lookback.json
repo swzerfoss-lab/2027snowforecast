@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31",
- "end": "2026-12-30",
+ "updated": "2027-01-01",
+ "end": "2026-12-31",
  "resorts": {
   "killington": {
    "how": "average of nearby valley gauges",
@@ -9,7 +9,7 @@
      "name": "Shrewsbury",
      "elev_m": 446,
      "km": 11.8,
-     "last_report": "2026-12-28"
+     "last_report": "2026-12-29"
     },
     {
      "name": "Pittsfield",
@@ -21,31 +21,26 @@
      "name": "Barnard",
      "elev_m": 491,
      "km": 20.7,
-     "last_report": "2026-12-28"
+     "last_report": "2026-12-29"
     }
    ],
    "windows": {
     "7": {
      "days": 7,
      "days_reported": 5,
-     "cm": 15.5,
-     "start": "2026-12-24",
-     "last_report": "2026-12-28"
+     "cm": 17.0,
+     "start": "2026-12-25",
+     "last_report": "2026-12-29"
     },
     "30": {
      "days": 30,
      "days_reported": 27,
-     "cm": 41.1,
-     "start": "2026-12-01",
-     "last_report": "2026-12-28"
+     "cm": 42.8,
+     "start": "2026-12-02",
+     "last_report": "2026-12-29"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-16",
-     "cm": 0.0,
-     "n": 3
-    },
     {
      "date": "2026-11-17",
      "cm": 0.0,
@@ -258,11 +253,16 @@
     },
     {
      "date": "2026-12-29",
+     "cm": 1.6,
+     "n": 2
+    },
+    {
+     "date": "2026-12-30",
      "cm": null,
      "n": 0
     },
     {
-     "date": "2026-12-30",
+     "date": "2026-12-31",
      "cm": null,
      "n": 0
     }
@@ -275,7 +275,7 @@
      "name": "Taos Powderhorn SNOTEL",
      "elev_m": 3359,
      "km": 1.6,
-     "last_report": "2026-12-29"
+     "last_report": "2026-12-30"
     }
    ],
    "windows": {
@@ -283,23 +283,18 @@
      "days": 7,
      "days_reported": 6,
      "cm": 0.0,
-     "start": "2026-12-24",
-     "last_report": "2026-12-29"
+     "start": "2026-12-25",
+     "last_report": "2026-12-30"
     },
     "30": {
      "days": 30,
      "days_reported": 29,
-     "cm": 35.6,
-     "start": "2026-12-01",
-     "last_report": "2026-12-29"
+     "cm": 27.9,
+     "start": "2026-12-02",
+     "last_report": "2026-12-30"
     }
    },
    "daily": [
-    {
-     "date": "2026-11-16",
-     "cm": 7.6,
-     "n": 1
-    },
     {
      "date": "2026-11-17",
      "cm": 0.0,
@@ -517,13 +512,18 @@
     },
     {
      "date": "2026-12-30",
+     "cm": 0.0,
+     "n": 1
+    },
+    {
+     "date": "2026-12-31",
      "cm": null,
      "n": 0
     }
    ],
    "season": {
     "start": "2026-10-01",
-    "end": "2026-12-30",
+    "end": "2026-12-31",
     "cm": [
      0.0,
      0.0,
@@ -607,6 +607,7 @@
      0.0,
      0.0,
      15.2,
+     0.0,
      0.0,
      0.0,
      0.0,
