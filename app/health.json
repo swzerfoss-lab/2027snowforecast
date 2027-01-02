@@ -1,15 +1,15 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "resorts": {
   "killington": {
    "ok": true,
-   "latest": "2026-12-29",
+   "latest": "2026-12-30",
    "gauges": [
     {
      "name": "Shrewsbury",
      "id": "US1VTRT0028",
      "kind": "ghcn",
-     "last": "2026-12-29",
+     "last": "2026-12-30",
      "days_behind": 3,
      "limit": 9,
      "stale": false
@@ -18,7 +18,7 @@
      "name": "Pittsfield",
      "id": "US1VTRT0034",
      "kind": "ghcn",
-     "last": "2026-12-27",
+     "last": "2026-12-28",
      "days_behind": 5,
      "limit": 9,
      "stale": false
@@ -28,7 +28,7 @@
      "id": "US1VTWR0036",
      "kind": "ghcn",
      "last": "2026-12-29",
-     "days_behind": 3,
+     "days_behind": 4,
      "limit": 9,
      "stale": false
     }
@@ -43,7 +43,7 @@
      "id": "1168",
      "kind": "snotel",
      "last": "2026-12-30",
-     "days_behind": 2,
+     "days_behind": 3,
      "limit": 4,
      "stale": false
     }
